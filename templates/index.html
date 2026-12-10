@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% from "macros.html" import render_icon %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="pill-badge">MBA AI &amp; Business Management Guide</span>
+            <h1>Discover How Artificial Intelligence Transforms Business Functions.</h1>
+            <p class="hero-subtitle">
+                <strong>EnterpriseAI Explorer</strong> bridges theoretical AI concepts and practical
+                organizational activities. Explore how Marketing, Sales, Finance, HR, Operations,
+                and Supply Chain teams use AI—alongside expected benefits, limitations, and human responsibilities.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ url_for('departments') }}" class="btn btn-primary">Explore 6 Departments</a>
+                <a href="{{ url_for('use_cases') }}" class="btn btn-secondary">Browse {{ total_use_cases }} AI Use Cases</a>
+            </div>
+            <div class="hero-metrics">
+                <div class="metric-chip"><strong>6</strong> Organizational Departments</div>
+                <div class="metric-chip"><strong>{{ total_use_cases }}</strong> Practical Use Cases</div>
+                <div class="metric-chip"><strong>4</strong> Core AI Technologies</div>
+                <div class="metric-chip"><strong>Ethics-First</strong> Management Lens</div>
+            </div>
+        </div>
+
+        <div class="hero-panel">
+            <div class="panel-header">
+                <span>Quick Use-Case Lookup</span>
+                <span class="status-dot">Interactive</span>
+            </div>
+            <form action="{{ url_for('use_cases') }}" method="get" class="hero-search-form">
+                <label for="heroSearchInput" class="sr-only">Search AI applications</label>
+                <input
+                    id="heroSearchInput"
+                    type="text"
+                    name="q"
+                    placeholder="Try 'fraud', 'forecasting', 'resume', or 'route'..."
+                    maxlength="100"
+                >
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+            <div class="quick-tags">
+                <span>Popular topics:</span>
+                <a href="{{ url_for('use_cases', q='forecasting') }}">Forecasting</a>
+                <a href="{{ url_for('use_cases', q='fraud') }}">Fraud Detection</a>
+                <a href="{{ url_for('use_cases', q='resume') }}">Resume Screening</a>
+                <a href="{{ url_for('use_cases', tech='computer_vision') }}">Computer Vision</a>
+            </div>
+            <div class="hero-principle-box">
+                <strong>Core Principle for Future Managers</strong>
+                <p>&ldquo;AI supports human decision-making; it should not completely replace human judgment.&rdquo;</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Feature 1: Six Organizational Departments -->
+<section class="section-block">
+    <div class="container">
+        <div class="section-heading">
+            <span class="section-tag">Feature 1 &bull; Department Explorer</span>
+            <h2>AI Across Six Core Organizational Departments</h2>
+            <p>Select any business function to inspect its responsibilities, AI applications, and real-world organizational examples.</p>
+        </div>
+
+        <div class="dept-grid">
+            {% for dept in departments %}
+            <article class="dept-card">
+                <div class="dept-card-top">
+                    <div class="icon-badge" style="--accent: {{ dept.color }};">
+                        {{ render_icon(dept.icon) }}
+                    </div>
+                    <span class="dept-count">4 AI Applications</span>
+                </div>
+                <h3>{{ dept.name }}</h3>
+                <p class="dept-tagline">{{ dept.tagline }}</p>
+                <ul class="mini-app-list">
+                    {% for app_name in dept.applications[:3] %}
+                    <li>{{ app_name }}</li>
+                    {% endfor %}
+                </ul>
+                <div class="card-footer">
+                    <a href="{{ url_for('department_detail', dept_id=dept.id) }}" class="text-link">
+                        Explore {{ dept.short_name }} &rarr;
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Feature 2 & Feature 3 Overview -->
+<section class="section-block section-tinted">
+    <div class="container">
+        <div class="section-heading split-heading">
+            <div>
+                <span class="section-tag">Feature 2 &bull; AI Use Case Explorer</span>
+                <h2>Featured Real-World Business Use Cases</h2>
+                <p>See what business problem AI solves, how it works in plain language, and which technology powers it.</p>
+            </div>
+            <a href="{{ url_for('use_cases') }}" class="btn btn-outline">Open Full Use-Case Library ({{ total_use_cases }})</a>
+        </div>
+
+        <div class="usecase-grid">
+            {% for uc in featured_use_cases %}
+            {% set dept = all_departments[uc.department] %}
+            {% set tech = all_technologies[uc.technology] %}
+            <article class="usecase-card">
+                <div class="badge-row">
+                    <span class="dept-pill">{{ dept.short_name }}</span>
+                    <span class="tech-pill">{{ tech.short_name }}</span>
+                </div>
+                <h3>{{ uc.name }}</h3>
+                <p><strong>Problem:</strong> {{ uc.problem }}</p>
+                <p><strong>Example:</strong> {{ uc.example }}</p>
+                <a href="{{ url_for('use_cases', department=uc.department) }}" class="text-link">View {{ dept.short_name }} cases &rarr;</a>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Feature 3: Interactive AI Technology Preview -->
+<section class="section-block">
+    <div class="container">
+        <div class="section-heading">
+            <span class="section-tag">Feature 3 &bull; AI Technology Explainer</span>
+            <h2>Four Core AI Technologies Behind Business Tools</h2>
+            <p>Click a technology below to preview how it works and where organizations apply it.</p>
+        </div>
+
+        <div class="tech-preview-shell">
+            <div class="tech-tab-buttons" role="tablist" aria-label="AI Technologies">
+                {% for tech in technologies %}
+                <button
+                    type="button"
+                    class="tech-tab-btn {% if loop.first %}active{% endif %}"
+                    data-tech-target="home-tech-{{ tech.id }}"
+                    role="tab"
+                    aria-selected="{{ 'true' if loop.first else 'false' }}"
+                >
+                    {{ tech.name }}
+                </button>
+                {% endfor %}
+            </div>
+
+            {% for tech in technologies %}
+            <div class="tech-tab-panel {% if loop.first %}active{% endif %}" id="home-tech-{{ tech.id }}">
+                <div class="tech-panel-grid">
+                    <div>
+                        <h3>{{ tech.name }}</h3>
+                        <p class="lead-text">{{ tech.meaning }}</p>
+                        <h4>Used Across Departments</h4>
+                        <div class="pill-group">
+                            {% for dept_id in tech.departments %}
+                            <a href="{{ url_for('department_detail', dept_id=dept_id) }}" class="dept-link-pill">
+                                {{ all_departments[dept_id].short_name }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="tech-example-box">
+                        <h4>Practical Business Example</h4>
+                        <p>{{ tech.practical_examples[0] }}</p>
+                        <a href="{{ url_for('technologies', tech=tech.id) }}" class="btn btn-primary btn-sm">
+                            Explore {{ tech.short_name }} Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features 4 & 5 Summary Cards -->
+<section class="section-block section-tinted">
+    <div class="container two-col-features">
+        <article class="feature-summary-card">
+            <span class="section-tag">Feature 4 &bull; Business Benefits &amp; Impact</span>
+            <h3>Expected Value Creation for Organizations</h3>
+            <p>
+                Explore potential organizational gains—such as improved decision-making, reduced
+                operational costs, better forecasting accuracy, and time savings—mapped across each department.
+            </p>
+            <ul class="check-list">
+                {% for b in benefits %}
+                <li><strong>{{ b.title }}:</strong> {{ b.summary }}</li>
+                {% endfor %}
+            </ul>
+            <p class="disclaimer-inline">
+                Note: Benefits represent expected potential outcomes, not guaranteed results.
+            </p>
+            <a href="{{ url_for('benefits') }}" class="btn btn-primary">View Department-Wise Benefits</a>
+        </article>
+
+        <article class="feature-summary-card ethics-card">
+            <span class="section-tag">Feature 5 &bull; Limitations &amp; Human Responsibilities</span>
+            <h3>Why Human Judgment Remains Essential</h3>
+            <p>
+                Effective managers understand not only where AI helps, but also where it fails—including
+                privacy risks, biased data, high costs, and lack of human empathy.
+            </p>
+            <ul class="warn-list">
+                {% for lim in limitations %}
+                <li><strong>{{ lim.title }}:</strong> {{ lim.description }}</li>
+                {% endfor %}
+            </ul>
+            <div class="highlight-quote">
+                &ldquo;AI supports human decision-making; it should not completely replace human judgment.&rdquo;
+            </div>
+            <a href="{{ url_for('limitations') }}" class="btn btn-secondary">Explore Ethics &amp; Supervision</a>
+        </article>
+    </div>
+</section>
+{% endblock %}

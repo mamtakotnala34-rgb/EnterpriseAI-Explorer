@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "macros.html" import render_icon %}
+
+{% block title %}Departments{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <span class="section-tag">Feature 1 &bull; Department Explorer</span>
+        <h1>Explore AI Across Six Organizational Departments</h1>
+        <p>
+            Click <strong>Quick Preview</strong> to inspect a department right on this dashboard,
+            or open its dedicated page for full case studies and linked AI technologies.
+        </p>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="container">
+        <div class="dept-grid">
+            {% for dept in departments %}
+            <article class="dept-card interactive-dept-card {% if loop.first %}selected{% endif %}" data-dept-id="{{ dept.id }}">
+                <div class="dept-card-top">
+                    <div class="icon-badge" style="--accent: {{ dept.color }};">
+                        {{ render_icon(dept.icon) }}
+                    </div>
+                    <span class="dept-count">{{ dept_use_case_counts[dept.id] }} Use Cases</span>
+                </div>
+                <h3>{{ dept.name }}</h3>
+                <p class="dept-tagline">{{ dept.tagline }}</p>
+                <ul class="mini-app-list">
+                    {% for app_name in dept.applications %}
+                    <li>{{ app_name }}</li>
+                    {% endfor %}
+                </ul>
+                <div class="card-footer split-actions">
+                    <button type="button" class="btn btn-outline btn-sm dept-preview-btn" data-dept-id="{{ dept.id }}">
+                        Quick Preview
+                    </button>
+                    <a href="{{ url_for('department_detail', dept_id=dept.id) }}" class="btn btn-primary btn-sm">
+                        Full Details &rarr;
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- Interactive Quick Inspector Panel -->
+        <div class="inspector-panel" id="deptInspector" aria-live="polite">
+            {% set first_dept = departments[0] %}
+            <div class="inspector-header">
+                <div>
+                    <span class="section-tag">Interactive Department Preview</span>
+                    <h2 id="inspectorTitle">{{ first_dept.name }}</h2>
+                    <p id="inspectorIntro">{{ first_dept.introduction }}</p>
+                </div>
+                <a id="inspectorDetailLink" href="{{ url_for('department_detail', dept_id=first_dept.id) }}" class="btn btn-primary">
+                    Open Full {{ first_dept.short_name }} Page
+                </a>
+            </div>
+
+            <div class="inspector-grid">
+                <div class="inspector-box">
+                    <h3>Main Responsibilities</h3>
+                    <ul id="inspectorResponsibilities" class="styled-list">
+                        {% for item in first_dept.responsibilities %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="inspector-box">
+                    <h3>How AI Is Used</h3>
+                    <p id="inspectorHowAi">{{ first_dept.how_ai_is_used }}</p>
+                    <h4>Real-World AI Applications</h4>
+                    <div id="inspectorApps" class="pill-group">
+                        {% for app_name in first_dept.applications %}
+                        <span class="dept-pill">{{ app_name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="inspector-box">
+                    <h3>Practical Organizational Examples</h3>
+                    <ul id="inspectorExamples" class="styled-list">
+                        {% for ex in first_dept.practical_examples %}
+                        <li>{{ ex }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    window.DEPARTMENTS_DATA = {{ all_departments | tojson }};
+</script>
+{% endblock %}

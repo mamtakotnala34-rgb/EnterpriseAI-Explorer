@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "macros.html" import render_icon %}
+
+{% block title %}{{ department.name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a> /
+            <a href="{{ url_for('departments') }}">Departments</a> /
+            <span>{{ department.name }}</span>
+        </div>
+        <div class="detail-hero-row">
+            <div class="icon-badge icon-badge-lg" style="--accent: {{ department.color }};">
+                {{ render_icon(department.icon) }}
+            </div>
+            <div>
+                <span class="section-tag">Department Deep Dive</span>
+                <h1>{{ department.name }}</h1>
+                <p>{{ department.introduction }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="container detail-two-col">
+        <article class="info-card">
+            <h2>Main Departmental Responsibilities</h2>
+            <ul class="styled-list">
+                {% for item in department.responsibilities %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="info-card">
+            <h2>How AI Is Used in {{ department.short_name }}</h2>
+            <p>{{ department.how_ai_is_used }}</p>
+            <h3>AI Technologies Applied</h3>
+            <div class="pill-group">
+                {% for tech in dept_technologies %}
+                <a href="{{ url_for('technologies', tech=tech.id) }}" class="tech-pill-link">
+                    {{ tech.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </article>
+    </div>
+
+    <div class="container detail-two-col mt-lg">
+        <article class="info-card">
+            <h2>Real-World Business AI Applications</h2>
+            <div class="app-highlight-grid">
+                {% for app_name in department.applications %}
+                <div class="app-highlight-item">
+                    <span class="step-num">{{ loop.index }}</span>
+                    <span>{{ app_name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </article>
+
+        <article class="info-card">
+            <h2>Practical Organizational Examples</h2>
+            <ul class="styled-list">
+                {% for example in department.practical_examples %}
+                <li>{{ example }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+    </div>
+</section>
+
+<section class="section-block section-tinted">
+    <div class="container">
+        <div class="section-heading split-heading">
+            <div>
+                <span class="section-tag">Use Cases in {{ department.short_name }}</span>
+                <h2>Detailed AI Use Cases for {{ department.name }}</h2>
+            </div>
+            <a href="{{ url_for('use_cases', department=department.id) }}" class="btn btn-outline">
+                Filter in Use-Case Explorer
+            </a>
+        </div>
+
+        <div class="usecase-grid">
+            {% for uc in dept_use_cases %}
+            {% set tech = all_technologies[uc.technology] %}
+            <article class="usecase-card">
+                <div class="badge-row">
+                    <span class="dept-pill">{{ department.short_name }}</span>
+                    <a href="{{ url_for('technologies', tech=tech.id) }}" class="tech-pill">{{ tech.short_name }}</a>
+                </div>
+                <h3>{{ uc.name }}</h3>
+                <p><strong>Business Problem:</strong> {{ uc.problem }}</p>
+                <p><strong>How AI Works:</strong> {{ uc.how_ai_works }}</p>
+                <p><strong>Practical Example:</strong> {{ uc.example }}</p>
+                <p class="outcome-line"><strong>Expected Outcome:</strong> {{ uc.expected_outcome }}</p>
+            </article>
+            {% endfor %}
+        </div>
+
+        <div class="expected-banner mt-lg">
+            <h3>Expected Benefits in {{ department.name }}</h3>
+            <ul class="check-list">
+                {% for benefit in department.expected_benefits %}
+                <li>{{ benefit }}</li>
+                {% endfor %}
+            </ul>
+            <p class="disclaimer-inline">
+                Remember: Expected outcomes depend on data quality, employee adoption, and human supervision.
+            </p>
+        </div>
+
+        <div class="dept-switcher-bar mt-lg">
+            <span>Switch to another department:</span>
+            <div class="pill-group">
+                {% for d_id, d in all_departments.items() %}
+                <a href="{{ url_for('department_detail', dept_id=d_id) }}" class="dept-link-pill {% if d_id == department.id %}active{% endif %}">
+                    {{ d.short_name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

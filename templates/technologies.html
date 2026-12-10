@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}AI Technologies{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <span class="section-tag">Feature 3 &bull; AI Technology Explainer</span>
+        <h1>Core AI Technologies Used in Business</h1>
+        <p>
+            Understand the four foundational AI capabilities—Prediction, Recommendation,
+            Natural Language Processing (NLP), and Computer Vision—and see exactly which
+            departments and use cases rely on each technology.
+        </p>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="container">
+        <div class="tech-selector-bar" role="tablist" aria-label="Choose AI Technology">
+            {% for tech in technologies %}
+            <button
+                type="button"
+                class="tech-select-card {% if selected_tech == tech.id %}active{% endif %}"
+                data-tech-select="{{ tech.id }}"
+                role="tab"
+                aria-selected="{{ 'true' if selected_tech == tech.id else 'false' }}"
+            >
+                <span class="tech-index">0{{ loop.index }}</span>
+                <strong>{{ tech.name }}</strong>
+                <small>{{ tech_use_cases[tech.id] | length }} Use Cases</small>
+            </button>
+            {% endfor %}
+        </div>
+
+        {% for tech in technologies %}
+        <section
+            class="tech-detail-panel {% if selected_tech == tech.id %}active{% endif %}"
+            id="tech-panel-{{ tech.id }}"
+        >
+            <div class="tech-detail-grid">
+                <article class="info-card">
+                    <span class="section-tag">What It Means</span>
+                    <h2>{{ tech.name }}</h2>
+                    <p class="lead-text">{{ tech.meaning }}</p>
+
+                    <h3>How It Works (Step by Step)</h3>
+                    <ol class="step-list">
+                        {% for step in tech.how_it_works %}
+                        <li>{{ step }}</li>
+                        {% endfor %}
+                    </ol>
+
+                    <h3>Departments Using {{ tech.short_name }}</h3>
+                    <div class="pill-group">
+                        {% for dept_id in tech.departments %}
+                        <a href="{{ url_for('department_detail', dept_id=dept_id) }}" class="dept-link-pill">
+                            {{ all_departments[dept_id].name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <article class="info-card">
+                    <span class="section-tag">In Practice</span>
+                    <h3>Practical Business Examples</h3>
+                    <ul class="styled-list">
+                        {% for ex in tech.practical_examples %}
+                        <li>{{ ex }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="demo-workflow-box">
+                        <div class="demo-header">
+                            <strong>Workflow Simulation: {{ tech.demo.scenario }}</strong>
+                            <span class="tech-pill">{{ tech.short_name }}</span>
+                        </div>
+                        <div class="demo-flow">
+                            <div class="demo-step">
+                                <span>1. Business Input</span>
+                                <p>{{ tech.demo.input_label }}</p>
+                            </div>
+                            <div class="demo-arrow" aria-hidden="true">&darr;</div>
+                            <div class="demo-step demo-step-ai">
+                                <span>2. AI Processing</span>
+                                <p>{{ tech.demo.process_note }}</p>
+                            </div>
+                            <div class="demo-arrow" aria-hidden="true">&darr;</div>
+                            <div class="demo-step demo-step-out">
+                                <span>3. Decision-Support Output</span>
+                                <p>{{ tech.demo.output_label }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div class="mt-lg">
+                <div class="section-heading split-heading">
+                    <div>
+                        <h3>Business Use Cases Powered by {{ tech.name }}</h3>
+                        <p>Every use case below applies {{ tech.short_name }} in a real organizational function.</p>
+                    </div>
+                    <a href="{{ url_for('use_cases', tech=tech.id) }}" class="btn btn-outline">
+                        Filter {{ tech.short_name }} in Use-Case Library
+                    </a>
+                </div>
+
+                <div class="usecase-grid">
+                    {% for uc in tech_use_cases[tech.id] %}
+                    <article class="usecase-card">
+                        <div class="badge-row">
+                            <span class="dept-pill">{{ all_departments[uc.department].short_name }}</span>
+                            <span class="tech-pill">{{ tech.short_name }}</span>
+                        </div>
+                        <h4>{{ uc.name }}</h4>
+                        <p><strong>Problem:</strong> {{ uc.problem }}</p>
+                        <p><strong>Example:</strong> {{ uc.example }}</p>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

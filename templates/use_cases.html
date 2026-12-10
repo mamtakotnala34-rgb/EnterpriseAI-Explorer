@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}AI Use Cases{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <span class="section-tag">Feature 2 &bull; AI Use Case Explorer</span>
+        <h1>Practical Business AI Use-Case Library</h1>
+        <p>
+            Search by keyword or filter by organizational department and AI technology to see what
+            problem AI solves, how it works in simple terms, and what expected outcome it supports.
+        </p>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="container">
+        {% if warnings %}
+        <div class="alert-banner" role="alert">
+            {% for msg in warnings %}
+            <p>{{ msg }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('use_cases') }}" method="get" class="filter-toolbar" id="useCaseFilterForm">
+            <div class="filter-field filter-search">
+                <label for="useCaseSearch">Search Use Cases</label>
+                <input
+                    id="useCaseSearch"
+                    type="text"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search e.g. fraud, invoice, route, segmentation..."
+                    maxlength="100"
+                >
+            </div>
+
+            <div class="filter-field">
+                <label for="departmentFilter">Department</label>
+                <select id="departmentFilter" name="department">
+                    <option value="">All Departments (6)</option>
+                    {% for dept_id, dept in all_departments.items() %}
+                    <option value="{{ dept_id }}" {% if selected_department == dept_id %}selected{% endif %}>
+                        {{ dept.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="techFilter">AI Technology</label>
+                <select id="techFilter" name="tech">
+                    <option value="">All Technologies (4)</option>
+                    {% for tech_id, tech in all_technologies.items() %}
+                    <option value="{{ tech_id }}" {% if selected_tech == tech_id %}selected{% endif %}>
+                        {{ tech.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Apply</button>
+                <a href="{{ url_for('use_cases') }}" class="btn btn-outline" id="resetFiltersBtn">Reset</a>
+            </div>
+        </form>
+
+        <div class="quick-filter-pills">
+            <button type="button" class="filter-pill {% if not selected_department %}active{% endif %}" data-dept-pill="">All</button>
+            {% for dept_id, dept in all_departments.items() %}
+            <button type="button" class="filter-pill {% if selected_department == dept_id %}active{% endif %}" data-dept-pill="{{ dept_id }}">
+                {{ dept.short_name }}
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="results-meta">
+            <p>Showing <strong id="visibleCount">{{ use_cases | length }}</strong> of {{ total_use_cases }} business AI use cases</p>
+        </div>
+
+        <div class="usecase-grid" id="useCaseGrid">
+            {% for uc in use_cases %}
+            {% set dept = all_departments[uc.department] %}
+            {% set tech = all_technologies[uc.technology] %}
+            <article
+                class="usecase-card usecase-filterable"
+                data-dept="{{ uc.department }}"
+                data-tech="{{ uc.technology }}"
+                data-search="{{ (uc.name ~ ' ' ~ uc.problem ~ ' ' ~ uc.how_ai_works ~ ' ' ~ uc.example ~ ' ' ~ uc.expected_outcome ~ ' ' ~ dept.name ~ ' ' ~ tech.name) | lower }}"
+            >
+                <div class="badge-row">
+                    <a href="{{ url_for('department_detail', dept_id=dept.id) }}" class="dept-pill">{{ dept.short_name }}</a>
+                    <a href="{{ url_for('technologies', tech=tech.id) }}" class="tech-pill">{{ tech.short_name }}</a>
+                </div>
+                <h3>{{ uc.name }}</h3>
+                <div class="uc-field">
+                    <span class="uc-label">Business Problem</span>
+                    <p>{{ uc.problem }}</p>
+                </div>
+                <div class="uc-field">
+                    <span class="uc-label">How AI Works</span>
+                    <p>{{ uc.how_ai_works }}</p>
+                </div>
+                <div class="uc-field">
+                    <span class="uc-label">Practical Business Example</span>
+                    <p>{{ uc.example }}</p>
+                </div>
+                <div class="uc-outcome">
+                    <span class="uc-label">Expected Outcome</span>
+                    <p>{{ uc.expected_outcome }}</p>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <div class="empty-state {% if use_cases %}hidden{% endif %}" id="emptyUseCases">
+            <h3>No Matching Use Cases Found</h3>
+            <p>
+                Try clearing one of your filters or searching with broader business terms such as
+                <em>forecasting</em>, <em>customer</em>, <em>invoice</em>, or <em>quality</em>.
+            </p>
+            <a href="{{ url_for('use_cases') }}" class="btn btn-primary" id="emptyResetBtn">Show All {{ total_use_cases }} Use Cases</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

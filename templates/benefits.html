@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "macros.html" import render_icon %}
+
+{% block title %}Business Benefits{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <span class="section-tag">Feature 4 &bull; Business Benefits and Impact</span>
+        <h1>How AI Creates Potential Business Value</h1>
+        <p>
+            Explore the expected operational and strategic benefits organizations seek when adopting
+            AI responsibly across departments.
+        </p>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="container">
+        <div class="notice-callout" role="note">
+            <strong>Academic Integrity &amp; Realistic Expectations:</strong>
+            The benefits listed below represent <em>expected or potential business outcomes</em>—not
+            guaranteed results. Actual organizational impact depends on data quality, workflow design,
+            employee training, and ongoing human supervision.
+        </div>
+
+        <div class="benefits-grid">
+            {% for benefit in benefits %}
+            <article class="benefit-card">
+                <div class="benefit-top">
+                    <div class="icon-badge icon-badge-sm">
+                        {{ render_icon(benefit.icon) }}
+                    </div>
+                    <span class="impact-tag">{{ benefit.impact_level }}</span>
+                </div>
+                <h3>{{ benefit.title }}</h3>
+                <p>{{ benefit.summary }}</p>
+                <div class="pill-group">
+                    {% for dept_id in benefit.departments %}
+                    <a href="{{ url_for('department_detail', dept_id=dept_id) }}" class="dept-link-pill">
+                        {{ all_departments[dept_id].short_name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-block section-tinted">
+    <div class="container">
+        <div class="section-heading">
+            <span class="section-tag">Department-Wise Impact Explorer</span>
+            <h2>Expected Value Profile by Business Department</h2>
+            <p>
+                Select a department to inspect its primary benefit areas and qualitative value profile
+                (shown on a 1–5 educational emphasis scale, rather than invented company statistics).
+            </p>
+        </div>
+
+        <div class="dept-benefit-tabs" role="tablist" aria-label="Select department benefits">
+            {% for db in department_benefits %}
+            <button
+                type="button"
+                class="filter-pill {% if loop.first %}active{% endif %}"
+                data-benefit-dept="{{ db.department_id }}"
+                role="tab"
+                aria-selected="{{ 'true' if loop.first else 'false' }}"
+            >
+                {{ db.department_name }}
+            </button>
+            {% endfor %}
+        </div>
+
+        {% for db in department_benefits %}
+        <div class="benefit-detail-panel {% if loop.first %}active{% endif %}" id="benefit-panel-{{ db.department_id }}">
+            <div class="benefit-panel-grid">
+                <div>
+                    <span class="section-tag">Department Focus</span>
+                    <h3>{{ db.department_name }}</h3>
+                    <p class="primary-benefit-title"><strong>Primary Expected Benefit:</strong> {{ db.primary_benefit }}</p>
+                    <p>{{ db.expected_note }}</p>
+                    <h4>Key Focus Areas</h4>
+                    <ul class="check-list">
+                        {% for area in db.focus_areas %}
+                        <li>{{ area }}</li>
+                        {% endfor %}
+                    </ul>
+                    <a href="{{ url_for('department_detail', dept_id=db.department_id) }}" class="btn btn-outline btn-sm mt-sm">
+                        View {{ db.department_name }} Use Cases
+                    </a>
+                </div>
+
+                <div class="qualitative-chart-card">
+                    <h4>Qualitative Potential Value Profile (Educational Scale)</h4>
+                    <p class="chart-caption">Relative emphasis across value dimensions (Low = 1 to High = 5)</p>
+                    <div class="meter-list">
+                        {% for label, score in db.qualitative_scores.items() %}
+                        <div class="meter-row">
+                            <div class="meter-header">
+                                <span>{{ label }}</span>
+                                <span>
+                                    {% if score == 5 %}Very High Emphasis
+                                    {% elif score == 4 %}High Emphasis
+                                    {% else %}Moderate Emphasis{% endif %}
+                                </span>
+                            </div>
+                            <div class="meter-track" aria-label="{{ label }} score {{ score }} out of 5">
+                                <div class="meter-fill" style="width: {{ score * 20 }}%;"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
