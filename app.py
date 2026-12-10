@@ -4,6 +4,8 @@ Helps management students explore practical AI applications across
 six core organizational departments, technologies, benefits, and ethics.
 """
 
+import os
+
 from flask import Flask, abort, jsonify, render_template, request
 from data.business_data import (
     BENEFITS,
@@ -263,4 +265,6 @@ def internal_server_error(_error):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    port = int(os.environ.get("PORT") or 5000)
+    debug_mode = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    app.run(debug=debug_mode, host="0.0.0.0", port=port)
